@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.atiq.smartot'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.atiq.smartot"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "3.2"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
