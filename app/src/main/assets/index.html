@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Smart OT Calculator v3.2</title>
+<title>Smart OT Calculator v3.3</title>
 <style>
 :root{
  --bg1:#dbe7f5;--bg2:#eef3f9;--card:#ffffff;--text:#17233a;--muted:#64748b;
@@ -16,27 +16,33 @@ body.dark{--card:#1a2436;--text:#eef2ff;--muted:#9aa8bd;--line:#2b3850;--input:#
 body{margin:0;font-family:var(--font);font-size:calc(16px * var(--scale));
  background:linear-gradient(180deg,var(--bg1),var(--bg2) 45%,var(--bg1));
  color:var(--text);transition:background .3s,color .3s}
-#bar{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 12px);max-width:430px;z-index:1000;
- background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:calc(var(--radius) + 1px);
+#topWrap{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 12px);max-width:430px;z-index:1000}
+#heading{display:flex;justify-content:space-between;align-items:center;gap:10px;
+ background:var(--card);border-radius:calc(var(--radius) + 1px);padding:10px 14px;margin-bottom:7px;
+ box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#bar{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:calc(var(--radius) + 1px);
  padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .label{font-size:.82em;font-weight:650;opacity:.92}.value{font-size:1.19em;font-weight:850}
 .total{margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.3)}.total .value{font-size:1.62em}
 #salaryBox{display:none;margin-top:9px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:11px;padding:8px 10px}
-#wrap{max-width:430px;margin:0 auto;padding:140px 7px 92px}
+#wrap{max-width:430px;margin:0 auto;padding:210px 7px 92px}
 .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:11px;box-shadow:0 4px 18px rgba(20,40,80,.12)}
 h1{font-size:1.19em;margin:0}h2{font-size:.94em;margin:0 0 10px}
 .sub,.info{font-size:.78em;color:var(--muted);line-height:1.55}
 label{display:block;font-size:.82em;font-weight:650;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;
- font-size:1em;font-family:var(--font);background:var(--input);color:var(--text)}
+input,select,textarea{width:100%;padding:11px;border:2px solid var(--blue);border-radius:10px;
+ font-size:1em;font-family:var(--font);background:var(--input);color:var(--text);
+ box-shadow:0 0 0 3px rgba(37,99,235,.13),inset 0 1px 3px rgba(0,0,0,.06);outline:none}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(37,99,235,.35);background:var(--card)}
 input[type=color]{height:46px;padding:4px;cursor:pointer}
-input[type=range]{padding:0;accent-color:var(--blue)}
+input[type=range]{padding:0;accent-color:var(--blue);border:0;box-shadow:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 .flex{display:flex;gap:7px}.flex select,.flex input{flex:1;min-width:0}
 button{border:0;border-radius:10px;padding:11px 12px;font-size:.88em;font-family:var(--font);
  font-weight:780;cursor:pointer;background:var(--blue);color:#fff}
 button:active{transform:scale(.98)}.sec{background:#e2e8f0;color:#1e3a5f}
+.smallBtn{padding:7px 9px;font-size:.76em;border-radius:8px;white-space:nowrap}
 .danger{background:#fee2e2;color:#b91c1c}.green{background:#059669}
 body.dark .sec{background:#2b3850;color:#eef2ff}
 .panel{display:none;margin-top:9px;background:var(--input);border:1px solid var(--line);padding:10px;border-radius:12px}
@@ -64,6 +70,10 @@ body.dark .sec{background:#2b3850;color:#eef2ff}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .mini{background:var(--input);border:1px solid var(--line);border-radius:12px;padding:10px}
 .mini b{font-size:1em}.mini span{display:block;color:var(--muted);font-size:.75em;margin-bottom:3px}
+#weeklyList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.weekRow{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:7px 9px;line-height:1.35}
+.weekRow b{font-size:.82em}.weekRow .info{font-size:.72em}
+.weekRow.adj{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
 .hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.82em}
 .hist button{padding:6px 9px;font-size:.75em}#historyList{max-height:260px;overflow:auto}
 .barRow{display:grid;grid-template-columns:62px 1fr 78px;gap:7px;align-items:center;font-size:.69em;margin:6px 0;color:var(--muted)}
@@ -78,23 +88,26 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
 </style>
 </head>
 <body>
-<div id="bar">
- <div class="row"><div><div class="label">OT Hrs</div><div class="value" id="rHrs">0 hrs</div></div>
- <div style="text-align:right"><div class="label">Rate/Hr</div><div class="value" id="rRate">Rs. 0.00</div></div></div>
- <div class="row total"><div class="label">Total OT Payout</div><div class="value" id="rPay">Rs. 0.00</div></div>
- <div class="row" id="salaryBox"><div class="label">SALARY WITH OT</div><div class="value" id="rSalary">Rs. 0.00</div></div>
+<div id="topWrap">
+ <div id="heading">
+  <div><h1>Smart OT Calculator</h1><div class="sub">v3.3 • Offline</div></div>
+  <div class="flex">
+   <button class="sec" onclick="togglePanel('appearancePanel')" title="Appearance">🎨</button>
+   <button class="sec" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+ </div>
+ <div id="bar">
+  <div class="row"><div><div class="label">OT Hrs</div><div class="value" id="rHrs">0 hrs</div></div>
+  <div style="text-align:right"><div class="label">Rate/Hr</div><div class="value" id="rRate">Rs. 0.00</div></div></div>
+  <div class="row total"><div class="label">Total OT Payout</div><div class="value" id="rPay">Rs. 0.00</div></div>
+  <div class="row" id="salaryBox"><div class="label">SALARY WITH OT</div><div class="value" id="rSalary">Rs. 0.00</div></div>
+ </div>
 </div>
 
 <main id="wrap">
 <section class="tabPage active" id="page-ot">
  <div class="card">
-  <div class="row"><div><h1>Smart OT Calculator</h1><div class="sub">v3.2 • Offline</div></div>
-  <div class="flex">
-   <button class="sec" onclick="togglePanel('appearancePanel')" title="Appearance">🎨</button>
-   <button class="sec" onclick="toggleTheme()" id="themeBtn">🌙</button>
-  </div></div>
-
-  <div class="panel" id="appearancePanel">
+  <div class="panel" id="appearancePanel" style="margin-top:0">
    <h2>🎨 Appearance</h2>
    <label>Gradient Presets</label>
    <div class="swatches" id="swatches"></div>
@@ -118,24 +131,29 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
    <button class="sec" style="width:100%;margin-top:11px" onclick="resetAppearance()">Reset Appearance</button>
   </div>
 
-  <h2 style="margin-top:14px">Settings (Saved Automatically)</h2>
-  <label>Saved Basic Pays</label>
-  <div class="flex"><select id="savedPaySelect"></select>
-  <button class="sec" onclick="togglePanel('addPayPanel')">+ Add</button>
-  <button class="danger" onclick="deleteSavedPay()">Delete</button></div>
-  <div class="panel" id="addPayPanel">
-   <label>Name (Optional)</label><input id="newPayName">
-   <label>Amount (Rs.) *</label><input id="newPayAmount" type="number" inputmode="decimal">
-   <button style="width:100%;margin-top:10px" onclick="addSavedPay()">Save Basic Pay</button>
+  <label style="margin-top:0">Basic Pay (Rs.)</label>
+  <div class="flex"><input id="basicPay" type="number" inputmode="decimal">
+  <button class="sec" onclick="togglePanel('savedPayPanel')">💾 Saved</button></div>
+
+  <div class="panel" id="savedPayPanel">
+   <label style="margin-top:0">Saved Basic Pays</label>
+   <div class="flex"><select id="savedPaySelect"></select>
+   <button class="sec smallBtn" onclick="togglePanel('addPayPanel')">+ Add</button>
+   <button class="danger smallBtn" onclick="deleteSavedPay()">Delete</button></div>
+   <div class="panel" id="addPayPanel">
+    <label>Name (Optional)</label><input id="newPayName">
+    <label>Amount (Rs.) *</label><input id="newPayAmount" type="number" inputmode="decimal">
+    <button style="width:100%;margin-top:10px" onclick="addSavedPay()">Save Basic Pay</button>
+   </div>
   </div>
-  <label>Basic Pay (Rs.)</label><input id="basicPay" type="number" inputmode="decimal">
+
   <label>Salary Without Overtime (Rs.) — Optional</label>
   <input id="baseSalary" type="number" inputmode="decimal" placeholder="Leave blank to hide">
   <label>Weekly OT Schedule Profile</label>
   <div class="flex"><select id="profileSelect"></select>
-  <button class="sec" onclick="openProfile(false)">+ Add</button>
-  <button class="sec" onclick="openProfile(true)">Edit</button>
-  <button class="danger" onclick="deleteProfile()">Delete</button></div>
+  <button class="sec smallBtn" onclick="openProfile(false)">+ Add</button>
+  <button class="sec smallBtn" onclick="openProfile(true)">Edit</button>
+  <button class="danger smallBtn" onclick="deleteProfile()">Delete</button></div>
   <div class="panel" id="profilePanel">
    <label>Profile Name</label><input id="profileName">
    <div class="grid">
@@ -146,8 +164,8 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
    <button style="width:100%;margin-top:10px" onclick="saveProfile()">Save Profile</button>
   </div>
   <div class="grid" style="margin-top:10px">
-   <button class="sec" onclick="shareProfileCode()">📤 Share Profile</button>
-   <button class="sec" onclick="togglePanel('importProfilePanel')">📥 Import Profile</button>
+   <button class="sec smallBtn" onclick="shareProfileCode()">📤 Share Profile</button>
+   <button class="sec smallBtn" onclick="togglePanel('importProfilePanel')">📥 Import Profile</button>
   </div>
   <div class="panel" id="importProfilePanel">
    <label>Paste profile code</label><textarea id="importCode" rows="2" placeholder="OTPROFILE:..."></textarea>
@@ -160,20 +178,25 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
   <h2>Current Month</h2>
   <div class="flex"><input id="month" type="month">
   <button class="sec" onclick="stepMonth(-1)">‹</button><button class="sec" onclick="stepMonth(1)">›</button></div>
-  <div class="grid" style="margin-top:11px">
-   <div class="mini"><span>Normal Leaves</span><b id="sumNormalLeaves">0</b></div>
-   <div class="mini"><span>Friday Leaves</span><b id="sumFridayLeaves">0</b></div>
+  <div class="grid">
+   <div><label>Normal Leaves</label><input id="manualNormal" type="number" inputmode="numeric" min="0"></div>
+   <div><label>Friday Leaves</label><input id="manualFriday" type="number" inputmode="numeric" min="0"></div>
   </div>
-  <button class="sec" style="width:100%;margin-top:10px" onclick="showTab('calendar')">📅 Mark Leaves on Calendar</button>
+  <div class="info" id="manualInfo"></div>
+  <div class="grid" style="margin-top:10px">
+   <button class="sec" onclick="showTab('calendar')">📅 Mark Leaves</button>
+   <button class="sec" onclick="useCalendarCount()">Use Calendar Count</button>
+  </div>
   <div class="info" id="monthInfo"></div>
  </div>
 
- <div class="card"><h2>Breakdown</h2><div class="grid">
-  <div class="mini"><span>Normal OT</span><b id="bNormal">0 hrs</b><div class="info" id="bNormalPay"></div></div>
-  <div class="mini"><span>Friday OT</span><b id="bFriday">0 hrs</b><div class="info" id="bFridayPay"></div></div>
-  <div class="mini"><span>Daily Basic</span><b id="bDaily">Rs. 0.00</b></div>
-  <div class="mini"><span>Days Counted</span><b id="bDays">0</b></div>
- </div></div>
+ <div class="card"><h2>Weekly Breakdown</h2>
+  <div id="weeklyList"></div>
+  <div class="grid">
+   <div class="mini"><span>Daily Basic</span><b id="bDaily">Rs. 0.00</b></div>
+   <div class="mini"><span>Days Counted</span><b id="bDays">0</b></div>
+  </div>
+ </div>
 
  <div class="card">
   <h2>Percentage of Basic Pay</h2>
@@ -264,7 +287,6 @@ const $=id=>document.getElementById(id);
 const S={get(k,d){try{for(const p of['ot32_','ot31_','ot3_','']){let v=localStorage.getItem(p+k);if(v!==null)return JSON.parse(v)}return d}catch(e){return d}},
 set(k,v){try{localStorage.setItem('ot32_'+k,JSON.stringify(v))}catch(e){}}};
 
-/* ---------- APPEARANCE (isolated: cannot break calculations) ---------- */
 const FONTS={
  modern:'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',
  rounded:'"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,sans-serif',
@@ -310,19 +332,19 @@ function renderSwatches(){
 }
 function resetAppearance(){appearance=Object.assign({},DEFAULT_APPEARANCE);applyAppearance();toast('Appearance reset ✓')}
 
-/* ---------- APP STATE ---------- */
 let savedBasicPays=S.get('savedBasicPays',[]),selectedPayIndex=S.get('selectedPayIndex',-1);
 let otProfiles=S.get('otProfiles',[{name:'48 Hours/Week (9h Normal / 12h Fri)',hN:9,hF:12},{name:'30 Hours/Week (6h Normal / 6h Fri)',hN:6,hF:6}]);
 let selectedProfileIndex=S.get('selectedProfileIndex',0),otHistory=S.get('otHistory',[]);
-let leavesByMonth=S.get('leavesByMonth',{}),editingProfile=false,lastCleared=null,cur={};
+let leavesByMonth=S.get('leavesByMonth',{}),manualByMonth=S.get('manualByMonth',{});
+let editingProfile=false,lastCleared=null,cur={};
 const HOLIDAYS={'02-05':'Kashmir Day','03-23':'Pakistan Day','05-01':'Labour Day','08-14':'Independence Day','11-09':'Iqbal Day','12-25':'Quaid Day'};
 const money=n=>'Rs. '+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fmtH=h=>{let m=Math.round(h*60);return m%60?Math.floor(m/60)+'h '+(m%60)+'m':(m/60)+' hrs'};
+const fmtH=h=>{let m=Math.round(Math.abs(h)*60);let s=h<0?'-':'';return s+(m%60?Math.floor(m/60)+'h '+(m%60)+'m':(m/60)+' hrs')};
 function parseHHMM(v){let p=String(v||'').trim().split('.');if(!p[0])return 0;let m=p[1]||'0';if(m.length===1)m+='0';return (parseInt(p[0])||0)+(parseInt(m.slice(0,2))||0)/60}
 function toHHMM(h){let m=Math.round(h*60);return Math.floor(m/60)+'.'+String(m%60).padStart(2,'0')}
 function toast(t){let e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
 function togglePanel(id){let e=$(id);e.style.display=e.style.display==='block'?'none':'block';sync()}
-function sync(){let h=$('bar').offsetHeight;$('wrap').style.paddingTop=(h+18)+'px';
+function sync(){let h=$('topWrap').offsetHeight;$('wrap').style.paddingTop=(h+18)+'px';
  document.querySelectorAll('input,select,textarea').forEach(e=>e.style.scrollMarginTop=(h+22)+'px')}
 function showTab(name){document.querySelectorAll('.tabPage').forEach(p=>p.classList.remove('active'));
  $('page-'+name).classList.add('active');
@@ -376,6 +398,7 @@ function monthData(mv){let[y,m]=mv.split('-').map(Number),days=new Date(y,m,0).g
 function leaveCounts(mv){let[y,m]=mv.split('-').map(Number),n=0,f=0;
  (leavesByMonth[mv]||[]).forEach(d=>{let day=new Date(y,m-1,d).getDay();if(day===5)f++;else if(day>=1&&day<=4)n++});
  return{n,f}}
+function useCalendarCount(){delete manualByMonth[$('month').value];S.set('manualByMonth',manualByMonth);calc();toast('Calendar count restored ✓')}
 function renderCalendar(){let mv=$('month').value;if(!mv)return;let{y,m,days}=monthData(mv);
  $('calTitle').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  let grid=$('calGrid');grid.innerHTML='';
@@ -388,27 +411,56 @@ function renderCalendar(){let mv=$('month').value;if(!mv)return;let{y,m,days}=mo
   b.innerHTML=d+(hol?'<small>★</small>':day===5?'<small>FRI</small>':'');b.title=hol||'';
   b.onclick=()=>{if(day===0||day===6)return toast('Weekend — no OT counted');
    let arr=new Set(leavesByMonth[mv]||[]);arr.has(d)?arr.delete(d):arr.add(d);
-   leavesByMonth[mv]=[...arr].sort((a,b)=>a-b);S.set('leavesByMonth',leavesByMonth);calc()};
+   leavesByMonth[mv]=[...arr].sort((a,b)=>a-b);S.set('leavesByMonth',leavesByMonth);
+   delete manualByMonth[mv];S.set('manualByMonth',manualByMonth);calc()};
   grid.appendChild(b)}
  let lc=leaveCounts(mv);
  $('calInfo').innerHTML='Absent: <b>'+lc.n+' normal</b> • <b>'+lc.f+' Friday</b>. Tap a ★ holiday only if you did not work it.'}
-function clearLeaves(){leavesByMonth[$('month').value]=[];S.set('leavesByMonth',leavesByMonth);calc();toast('Leaves cleared')}
+function clearLeaves(){let mv=$('month').value;leavesByMonth[mv]=[];S.set('leavesByMonth',leavesByMonth);
+ delete manualByMonth[mv];S.set('manualByMonth',manualByMonth);calc();toast('Leaves cleared')}
+function weeklyRows(mv,p,rate,totalHrs){
+ let{y,m,days}=monthData(mv),absent=new Set(leavesByMonth[mv]||[]);
+ let weeks=[],curWeek=null,calHrs=0;
+ for(let d=1;d<=days;d++){
+  let day=new Date(y,m-1,d).getDay();
+  if(day===0||day===6)continue;
+  if(!curWeek)curWeek={start:d,end:d,hrs:0,days:0};
+  curWeek.end=d;
+  if(!absent.has(d)){let h=day===5?p.hF:p.hN;curWeek.hrs+=h;curWeek.days++;calHrs+=h}
+  if(day===5){weeks.push(curWeek);curWeek=null}
+ }
+ if(curWeek)weeks.push(curWeek);
+ let mon=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short'});
+ let html=weeks.map((w,i)=>'<div class="weekRow"><b>Week '+(i+1)+'</b> <span class="info">'+
+  w.start+(w.end!==w.start?'–'+w.end:'')+' '+mon+'</span><br><b>'+fmtH(w.hrs)+'</b> <span class="info">• '+money(rate*w.hrs)+'</span></div>').join('');
+ let adj=totalHrs-calHrs;
+ if(Math.abs(adj)>0.001)html+='<div class="weekRow adj"><span><b>Manual leaves adjustment</b></span>'+
+  '<span class="info"><b style="color:var(--text)">'+fmtH(adj)+'</b> • '+money(rate*adj)+'</span></div>';
+ $('weeklyList').innerHTML=html;
+}
 function calc(){
  let basic=parseFloat($('basicPay').value)||0,raw=$('baseSalary').value.trim(),base=raw===''?NaN:parseFloat(raw);
  S.set('pay',basic);S.set('baseSalary',raw);
  let mv=$('month').value;if(!mv)return;let{days,cN,cF}=monthData(mv),lc=leaveCounts(mv);
  let p=otProfiles[selectedProfileIndex]||{hN:0,hF:0};
- let usedN=Math.max(0,cN-lc.n),usedF=Math.max(0,cF-lc.f);
+ /* Inputs are LEAVES. Every other working day is present. */
+ let man=manualByMonth[mv]||{};
+ let leaveN=man.n===undefined||man.n===null?lc.n:Math.min(cN,Math.max(0,man.n));
+ let leaveF=man.f===undefined||man.f===null?lc.f:Math.min(cF,Math.max(0,man.f));
+ let usedN=cN-leaveN,usedF=cF-leaveF;
+ let isManual=leaveN!==lc.n||leaveF!==lc.f;
  let hrsN=usedN*p.hN,hrsF=usedF*p.hF,totalHrs=hrsN+hrsF;
  let rate=days?(basic/days)/8:0,totalPay=rate*totalHrs,salary=isFinite(base)?base+totalPay:null;
  cur={month:mv,hoursText:fmtH(totalHrs),totalHrs,totalPay,salary,rate,hrsN,hrsF,usedN,usedF,basic,base,p};
  $('rHrs').textContent=fmtH(totalHrs);$('rRate').textContent=money(rate);$('rPay').textContent=money(totalPay);
  $('salaryBox').style.display=salary===null?'none':'flex';if(salary!==null)$('rSalary').textContent=money(salary);
  $('profileInfo').textContent='Normal: '+fmtH(p.hN)+' / day • Friday: '+fmtH(p.hF)+' / day';
- $('sumNormalLeaves').textContent=lc.n;$('sumFridayLeaves').textContent=lc.f;
+ if(document.activeElement!==$('manualNormal'))$('manualNormal').value=leaveN;
+ if(document.activeElement!==$('manualFriday'))$('manualFriday').value=leaveF;
+ $('manualInfo').innerHTML=isManual?'✏️ <b>Manual leaves active.</b> Calendar has '+lc.n+' normal, '+lc.f+' Friday leaves. Present: '+usedN+' normal, '+usedF+' Fridays.':
+  'All other working days counted present: '+usedN+' normal, '+usedF+' Fridays.';
  $('monthInfo').innerHTML='Days: <b>'+days+'</b> • Normal days: <b>'+cN+'</b> • Fridays: <b>'+cF+'</b>';
- $('bNormal').textContent=fmtH(hrsN);$('bNormalPay').textContent=usedN+' days • '+money(rate*hrsN);
- $('bFriday').textContent=fmtH(hrsF);$('bFridayPay').textContent=usedF+' Fridays • '+money(rate*hrsF);
+ weeklyRows(mv,p,rate,totalHrs);
  $('bDaily').textContent=money(days?basic/days:0);$('bDays').textContent=usedN+usedF;
  let pct=parseFloat($('pct').value)||0;$('pctOut').textContent=money(basic*pct/100);
  $('pctInfo').textContent=pct?pct+'% of '+money(basic)+' • Basic + this = '+money(basic+basic*pct/100):'';
@@ -481,16 +533,16 @@ function download(name,text,type){let a=document.createElement('a');
  setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 function exportCSV(){if(!otHistory.length)return toast('No history to export');
  download('ot-history.csv','Month,OT Hours,Payout (Rs.)\n'+otHistory.map(h=>[h.month,'"'+h.hours+'"',h.payout].join(',')).join('\n'),'text/csv');toast('CSV exported')}
-function exportBackup(){download('smart-ot-backup.json',JSON.stringify({version:'3.2',savedBasicPays,selectedPayIndex,otProfiles,selectedProfileIndex,otHistory,leavesByMonth,appearance,pay:S.get('pay',0),baseSalary:S.get('baseSalary','')},null,2),'application/json');toast('Backup exported')}
+function exportBackup(){download('smart-ot-backup.json',JSON.stringify({version:'3.3',savedBasicPays,selectedPayIndex,otProfiles,selectedProfileIndex,otHistory,leavesByMonth,manualByMonth,appearance,pay:S.get('pay',0),baseSalary:S.get('baseSalary','')},null,2),'application/json');toast('Backup exported')}
 $('importFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
  r.onload=()=>{try{let d=JSON.parse(r.result);
   savedBasicPays=d.savedBasicPays||[];otProfiles=d.otProfiles&&d.otProfiles.length?d.otProfiles:otProfiles;
-  otHistory=d.otHistory||[];leavesByMonth=d.leavesByMonth||leavesByMonth;
+  otHistory=d.otHistory||[];leavesByMonth=d.leavesByMonth||leavesByMonth;manualByMonth=d.manualByMonth||{};
   selectedPayIndex=d.selectedPayIndex??-1;selectedProfileIndex=d.selectedProfileIndex||0;
   if(d.appearance)appearance=Object.assign({},DEFAULT_APPEARANCE,d.appearance);
   S.set('savedBasicPays',savedBasicPays);S.set('selectedPayIndex',selectedPayIndex);
   S.set('otProfiles',otProfiles);S.set('selectedProfileIndex',selectedProfileIndex);
-  S.set('otHistory',otHistory);S.set('leavesByMonth',leavesByMonth);
+  S.set('otHistory',otHistory);S.set('leavesByMonth',leavesByMonth);S.set('manualByMonth',manualByMonth);
   if(d.pay)$('basicPay').value=d.pay;if(d.baseSalary!==undefined)$('baseSalary').value=d.baseSalary;
   renderPays();renderProfiles();renderHistory();applyAppearance();calc();toast('Backup restored ✓')}
   catch(err){toast('Invalid backup file')}};r.readAsText(f);e.target.value=''});
@@ -507,7 +559,12 @@ function init(){
  $('profileSelect').onchange=e=>{selectedProfileIndex=+e.target.value;S.set('selectedProfileIndex',selectedProfileIndex);calc()};
  ['basicPay','baseSalary','month','pct','targetSalary','extraLeaves']
   .forEach(id=>$(id).addEventListener('input',calc));
- /* Appearance listeners: visual only */
+ $('manualNormal').addEventListener('input',e=>{let mv=$('month').value;
+  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{n:e.target.value===''?null:parseInt(e.target.value)||0});
+  S.set('manualByMonth',manualByMonth);calc()});
+ $('manualFriday').addEventListener('input',e=>{let mv=$('month').value;
+  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{f:e.target.value===''?null:parseInt(e.target.value)||0});
+  S.set('manualByMonth',manualByMonth);calc()});
  $('colorBg1').addEventListener('input',e=>{appearance.bg1=e.target.value;appearance.preset=-1;applyAppearance()});
  $('colorBg2').addEventListener('input',e=>{appearance.bg2=e.target.value;appearance.preset=-1;applyAppearance()});
  $('colorAccent').addEventListener('input',e=>{appearance.blue=e.target.value;appearance.preset=-1;applyAppearance()});
