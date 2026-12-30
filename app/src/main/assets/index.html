@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Smart OT Calculator v3.3</title>
+<title>Smart OT Calculator v3.4</title>
 <style>
 :root{
  --bg1:#dbe7f5;--bg2:#eef3f9;--card:#ffffff;--text:#17233a;--muted:#64748b;
@@ -37,6 +37,7 @@ input,select,textarea{width:100%;padding:11px;border:2px solid var(--blue);borde
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(37,99,235,.35);background:var(--card)}
 input[type=color]{height:46px;padding:4px;cursor:pointer}
 input[type=range]{padding:0;accent-color:var(--blue);border:0;box-shadow:none}
+input[type=checkbox]{width:auto;box-shadow:none;accent-color:var(--blue);transform:scale(1.25);vertical-align:-2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 .flex{display:flex;gap:7px}.flex select,.flex input{flex:1;min-width:0}
 button{border:0;border-radius:10px;padding:11px 12px;font-size:.88em;font-family:var(--font);
@@ -46,13 +47,19 @@ button:active{transform:scale(.98)}.sec{background:#e2e8f0;color:#1e3a5f}
 .danger{background:#fee2e2;color:#b91c1c}.green{background:#059669}
 body.dark .sec{background:#2b3850;color:#eef2ff}
 .panel{display:none;margin-top:9px;background:var(--input);border:1px solid var(--line);padding:10px;border-radius:12px}
+details{background:var(--card);border-radius:var(--radius);padding:4px 14px;margin-bottom:11px;box-shadow:0 4px 18px rgba(20,40,80,.12)}
+details summary{font-weight:800;font-size:.94em;padding:12px 0;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:'▾';float:right;color:var(--muted)}
+details[open] summary:after{content:'▴'}
+details .body{padding-bottom:14px}
 .tabPage{display:none}.tabPage.active{display:block;animation:fade .18s ease}
 @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 #bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:1000;
- background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
- padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px rgba(0,0,0,.12)}
-#bottomNav button{background:transparent;color:var(--muted);font-size:.75em;padding:7px 2px;border-radius:12px;line-height:1.25}
-#bottomNav button span{display:block;font-size:1.55em}
+ background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);
+ padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px rgba(0,0,0,.12)}
+#bottomNav button{background:transparent;color:var(--muted);font-size:.68em;padding:7px 1px;border-radius:12px;line-height:1.25}
+#bottomNav button span{display:block;font-size:1.5em}
 #bottomNav button.active{background:var(--bg1);color:var(--blue)}
 .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
 .swatch{height:44px;border-radius:12px;border:2px solid rgba(0,0,0,.08);padding:0;position:relative}
@@ -65,6 +72,7 @@ body.dark .sec{background:#2b3850;color:#eef2ff}
 .day small{display:block;font-size:.55em;font-weight:700;opacity:.75}
 .day.weekend{opacity:.38}.day.friday{border-color:var(--blue)}
 .day.absent{background:#ef4444!important;color:#fff;border-color:#ef4444}
+.day.half{background:linear-gradient(135deg,#f59e0b 50%,var(--input) 50%)!important;color:var(--text);border-color:#f59e0b}
 .day.today{outline:2px solid var(--blue);outline-offset:1px}.day.empty{visibility:hidden}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72em;color:var(--muted);margin-top:10px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
@@ -80,6 +88,8 @@ body.dark .sec{background:#2b3850;color:#eef2ff}
 .track{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
 .fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--blue))}
 .big{font-size:1.38em;font-weight:900;color:var(--blue);margin-top:8px}
+.formulaPreview{background:var(--input);border:1px dashed var(--blue);border-radius:12px;padding:10px;
+ font-size:.85em;font-weight:700;text-align:center;margin-top:11px;line-height:1.6}
 footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;color:var(--muted);padding:8px}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);opacity:0;
  background:#111827;color:#fff;padding:11px 16px;border-radius:99px;font-size:.82em;font-weight:700;
@@ -90,11 +100,8 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
 <body>
 <div id="topWrap">
  <div id="heading">
-  <div><h1>Smart OT Calculator</h1><div class="sub">v3.3 • Offline</div></div>
-  <div class="flex">
-   <button class="sec" onclick="togglePanel('appearancePanel')" title="Appearance">🎨</button>
-   <button class="sec" onclick="toggleTheme()" id="themeBtn">🌙</button>
-  </div>
+  <div><h1>Smart OT Calculator</h1><div class="sub">v3.4 • Offline</div></div>
+  <button class="sec" onclick="toggleTheme()" id="themeBtn">🌙</button>
  </div>
  <div id="bar">
   <div class="row"><div><div class="label">OT Hrs</div><div class="value" id="rHrs">0 hrs</div></div>
@@ -105,11 +112,174 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
 </div>
 
 <main id="wrap">
-<section class="tabPage active" id="page-ot">
+
+<!-- HOME -->
+<section class="tabPage active" id="page-home">
  <div class="card">
-  <div class="panel" id="appearancePanel" style="margin-top:0">
-   <h2>🎨 Appearance</h2>
-   <label>Gradient Presets</label>
+  <label style="margin-top:0">Basic Pay (Rs.)</label>
+  <input id="basicPay" type="number" inputmode="decimal" placeholder="Type basic pay">
+  <label>Month</label>
+  <div class="flex"><input id="month" type="month">
+  <button class="sec" onclick="stepMonth(-1)">‹</button><button class="sec" onclick="stepMonth(1)">›</button></div>
+  <div class="grid">
+   <div><label>Normal Leaves</label><input id="manualNormal" type="number" inputmode="decimal" min="0" step="0.5"></div>
+   <div><label>Friday Leaves</label><input id="manualFriday" type="number" inputmode="decimal" min="0" step="0.5"></div>
+  </div>
+  <div class="info" id="presentLine" style="margin-top:9px;font-size:.88em"></div>
+  <div class="info" id="manualInfo"></div>
+  <button style="width:100%;margin-top:11px" onclick="showTab('calendar')">📅 Mark Leaves on Calendar</button>
+  <div class="info" id="monthInfo" style="margin-top:8px"></div>
+ </div>
+ <div class="info" style="text-align:center;padding:4px">More options live in ⚙️ Advanced. Results and weekly detail in 🧾 Reports.</div>
+</section>
+
+<!-- CALENDAR -->
+<section class="tabPage" id="page-calendar">
+ <div class="card">
+  <div class="row"><button class="sec" onclick="stepMonth(-1)">‹</button>
+  <h2 id="calTitle" style="margin:0"></h2><button class="sec" onclick="stepMonth(1)">›</button></div>
+  <div class="info" style="text-align:center;margin:8px 0">Tap once = absent 🔴 &nbsp; Tap again = half day 🟠 &nbsp; Tap again = present</div>
+  <div class="calHead"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+  <div class="calGrid" id="calGrid"></div>
+  <div class="legend">
+   <span><i class="dot" style="background:#ef4444"></i>Absent</span>
+   <span><i class="dot" style="background:#f59e0b"></i>Half day</span>
+   <span>★ Public holiday</span>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <button class="sec" onclick="clearLeaves()">Clear Leaves</button>
+   <button onclick="showTab('home')">Done ✓</button>
+  </div>
+  <div class="info" id="calInfo"></div>
+ </div>
+</section>
+
+<!-- SIMULATE -->
+<section class="tabPage" id="page-simulate">
+ <div class="card">
+  <h2>🎯 Target Salary</h2>
+  <label>I want total salary of (Rs.)</label>
+  <input id="targetSalary" type="number" inputmode="decimal" placeholder="e.g. 85000">
+  <div class="big" id="targetOut">Enter a target</div>
+  <div class="info" id="targetInfo"></div>
+ </div>
+ <div class="card">
+  <h2>🏖️ Leave Impact Simulator</h2>
+  <label>Extra normal-day leaves: <b id="extraLeaveLabel">0</b></label>
+  <input id="extraLeaves" type="range" min="0" max="10" step="1" value="0">
+  <div class="grid" style="margin-top:10px">
+   <div class="mini"><span>You would lose</span><b id="simLoss">Rs. 0.00</b></div>
+   <div class="mini"><span>New OT Payout</span><b id="simPay">Rs. 0.00</b></div>
+  </div>
+  <div class="info" id="simInfo"></div>
+ </div>
+ <div class="card">
+  <h2>Percentage of Basic Pay</h2>
+  <div class="grid3"><button class="sec" onclick="setPct(5)">5%</button>
+  <button class="sec" onclick="setPct(10)">10%</button><button class="sec" onclick="setPct(15)">15%</button></div>
+  <label>Custom Percentage (%)</label><input id="pct" type="number" inputmode="decimal">
+  <div class="big" id="pctOut">Rs. 0.00</div><div class="info" id="pctInfo"></div>
+ </div>
+ <div class="card"><h2>💡 Smart Insights</h2>
+ <div class="info" id="insights">Save a few months in Reports to unlock insights.</div></div>
+</section>
+
+<!-- ADVANCED -->
+<section class="tabPage" id="page-advanced">
+ <div class="info" style="text-align:center;margin-bottom:10px">⚙️ For power users. Normal humans, proceed with caution 😄</div>
+
+ <details>
+  <summary>💾 Saved Basic Pays</summary>
+  <div class="body">
+   <label style="margin-top:0">Tap a saved pay to load it</label>
+   <div class="flex"><select id="savedPaySelect"></select>
+   <button class="sec smallBtn" onclick="togglePanel('addPayPanel')">+ Add</button>
+   <button class="danger smallBtn" onclick="deleteSavedPay()">Delete</button></div>
+   <button style="width:100%;margin-top:9px" onclick="loadSavedPay()">Load Selected Pay</button>
+   <div class="panel" id="addPayPanel">
+    <label>Name (Optional)</label><input id="newPayName">
+    <label>Amount (Rs.) *</label><input id="newPayAmount" type="number" inputmode="decimal">
+    <button style="width:100%;margin-top:10px" onclick="addSavedPay()">Save Basic Pay</button>
+   </div>
+  </div>
+ </details>
+
+ <details>
+  <summary>🧮 Formula Editor</summary>
+  <div class="body">
+   <label style="margin-top:0">Presets</label>
+   <div class="grid3">
+    <button class="sec smallBtn" onclick="formulaPreset('company')">Company</button>
+    <button class="sec smallBtn" onclick="formulaPreset('pakistan')">Pakistan 26×2</button>
+    <button class="sec smallBtn" onclick="formulaPreset('thirty')">30-Day</button>
+   </div>
+   <label>Divide Basic Pay By</label>
+   <div class="flex">
+    <select id="fDivisorMode">
+     <option value="month">Days in month</option>
+     <option value="26">26 days</option>
+     <option value="30">30 days</option>
+     <option value="custom">Custom days</option>
+    </select>
+    <input id="fCustomDays" type="number" inputmode="decimal" placeholder="Days" style="max-width:96px">
+   </div>
+   <div class="grid">
+    <div><label>Hours Per Day</label><input id="fHoursDay" type="number" inputmode="decimal" step="0.5"></div>
+    <div><label>Round Payout To</label>
+     <select id="fRounding">
+      <option value="0">Exact paisa</option>
+      <option value="1">Nearest Rs. 1</option>
+      <option value="10">Nearest Rs. 10</option>
+      <option value="50">Nearest Rs. 50</option>
+     </select></div>
+    <div><label>Normal Multiplier (×)</label><input id="fMultN" type="number" inputmode="decimal" step="0.25"></div>
+    <div><label>Friday Multiplier (×)</label><input id="fMultF" type="number" inputmode="decimal" step="0.25"></div>
+   </div>
+   <div class="grid3" style="margin-top:9px">
+    <button class="sec smallBtn" onclick="setMult(1)">1×</button>
+    <button class="sec smallBtn" onclick="setMult(1.5)">1.5×</button>
+    <button class="sec smallBtn" onclick="setMult(2)">2× Double</button>
+   </div>
+   <div class="formulaPreview" id="formulaPreview"></div>
+   <button class="sec" style="width:100%;margin-top:10px" onclick="resetFormula()">Reset Formula</button>
+  </div>
+ </details>
+
+ <details>
+  <summary>🕐 Salary &amp; OT Profile</summary>
+  <div class="body">
+   <label style="margin-top:0">Salary Without Overtime (Rs.) — Optional</label>
+   <input id="baseSalary" type="number" inputmode="decimal" placeholder="Leave blank to hide">
+   <label>Weekly OT Schedule Profile</label>
+   <div class="flex"><select id="profileSelect"></select>
+   <button class="sec smallBtn" onclick="openProfile(false)">+ Add</button>
+   <button class="sec smallBtn" onclick="openProfile(true)">Edit</button>
+   <button class="danger smallBtn" onclick="deleteProfile()">Delete</button></div>
+   <div class="panel" id="profilePanel">
+    <label>Profile Name</label><input id="profileName">
+    <div class="grid">
+     <div><label>Normal OT (HH.MM)</label><input id="profileHN" type="number" step="0.01" inputmode="decimal" placeholder="5.20"></div>
+     <div><label>Friday OT (HH.MM)</label><input id="profileHF" type="number" step="0.01" inputmode="decimal" placeholder="6.30"></div>
+    </div>
+    <div class="info">5.20 = 5 hours 20 minutes</div>
+    <button style="width:100%;margin-top:10px" onclick="saveProfile()">Save Profile</button>
+   </div>
+   <div class="grid" style="margin-top:10px">
+    <button class="sec smallBtn" onclick="shareProfileCode()">📤 Share Profile</button>
+    <button class="sec smallBtn" onclick="togglePanel('importProfilePanel')">📥 Import Profile</button>
+   </div>
+   <div class="panel" id="importProfilePanel">
+    <label>Paste profile code</label><textarea id="importCode" rows="2" placeholder="OTPROFILE:..."></textarea>
+    <button style="width:100%;margin-top:9px" onclick="importProfileCode()">Import</button>
+   </div>
+   <div class="info" id="profileInfo"></div>
+  </div>
+ </details>
+
+ <details>
+  <summary>🎨 Appearance</summary>
+  <div class="body">
+   <label style="margin-top:0">Gradient Presets</label>
    <div class="swatches" id="swatches"></div>
    <div class="grid">
     <div><label>Gradient Start</label><input type="color" id="colorBg1"></div>
@@ -130,66 +300,11 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
    <input type="range" id="radiusRange" min="0" max="28" step="2">
    <button class="sec" style="width:100%;margin-top:11px" onclick="resetAppearance()">Reset Appearance</button>
   </div>
+ </details>
+</section>
 
-  <label style="margin-top:0">Basic Pay (Rs.)</label>
-  <div class="flex"><input id="basicPay" type="number" inputmode="decimal">
-  <button class="sec" onclick="togglePanel('savedPayPanel')">💾 Saved</button></div>
-
-  <div class="panel" id="savedPayPanel">
-   <label style="margin-top:0">Saved Basic Pays</label>
-   <div class="flex"><select id="savedPaySelect"></select>
-   <button class="sec smallBtn" onclick="togglePanel('addPayPanel')">+ Add</button>
-   <button class="danger smallBtn" onclick="deleteSavedPay()">Delete</button></div>
-   <div class="panel" id="addPayPanel">
-    <label>Name (Optional)</label><input id="newPayName">
-    <label>Amount (Rs.) *</label><input id="newPayAmount" type="number" inputmode="decimal">
-    <button style="width:100%;margin-top:10px" onclick="addSavedPay()">Save Basic Pay</button>
-   </div>
-  </div>
-
-  <label>Salary Without Overtime (Rs.) — Optional</label>
-  <input id="baseSalary" type="number" inputmode="decimal" placeholder="Leave blank to hide">
-  <label>Weekly OT Schedule Profile</label>
-  <div class="flex"><select id="profileSelect"></select>
-  <button class="sec smallBtn" onclick="openProfile(false)">+ Add</button>
-  <button class="sec smallBtn" onclick="openProfile(true)">Edit</button>
-  <button class="danger smallBtn" onclick="deleteProfile()">Delete</button></div>
-  <div class="panel" id="profilePanel">
-   <label>Profile Name</label><input id="profileName">
-   <div class="grid">
-    <div><label>Normal OT (HH.MM)</label><input id="profileHN" type="number" step="0.01" inputmode="decimal" placeholder="5.20"></div>
-    <div><label>Friday OT (HH.MM)</label><input id="profileHF" type="number" step="0.01" inputmode="decimal" placeholder="6.30"></div>
-   </div>
-   <div class="info">5.20 = 5h 20m</div>
-   <button style="width:100%;margin-top:10px" onclick="saveProfile()">Save Profile</button>
-  </div>
-  <div class="grid" style="margin-top:10px">
-   <button class="sec smallBtn" onclick="shareProfileCode()">📤 Share Profile</button>
-   <button class="sec smallBtn" onclick="togglePanel('importProfilePanel')">📥 Import Profile</button>
-  </div>
-  <div class="panel" id="importProfilePanel">
-   <label>Paste profile code</label><textarea id="importCode" rows="2" placeholder="OTPROFILE:..."></textarea>
-   <button style="width:100%;margin-top:9px" onclick="importProfileCode()">Import</button>
-  </div>
-  <div class="info" id="profileInfo"></div>
- </div>
-
- <div class="card">
-  <h2>Current Month</h2>
-  <div class="flex"><input id="month" type="month">
-  <button class="sec" onclick="stepMonth(-1)">‹</button><button class="sec" onclick="stepMonth(1)">›</button></div>
-  <div class="grid">
-   <div><label>Normal Leaves</label><input id="manualNormal" type="number" inputmode="numeric" min="0"></div>
-   <div><label>Friday Leaves</label><input id="manualFriday" type="number" inputmode="numeric" min="0"></div>
-  </div>
-  <div class="info" id="manualInfo"></div>
-  <div class="grid" style="margin-top:10px">
-   <button class="sec" onclick="showTab('calendar')">📅 Mark Leaves</button>
-   <button class="sec" onclick="useCalendarCount()">Use Calendar Count</button>
-  </div>
-  <div class="info" id="monthInfo"></div>
- </div>
-
+<!-- REPORTS -->
+<section class="tabPage" id="page-reports">
  <div class="card"><h2>Weekly Breakdown</h2>
   <div id="weeklyList"></div>
   <div class="grid">
@@ -197,61 +312,17 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
    <div class="mini"><span>Days Counted</span><b id="bDays">0</b></div>
   </div>
  </div>
-
  <div class="card">
-  <h2>Percentage of Basic Pay</h2>
-  <div class="grid3"><button class="sec" onclick="setPct(5)">5%</button>
-  <button class="sec" onclick="setPct(10)">10%</button><button class="sec" onclick="setPct(15)">15%</button></div>
-  <label>Custom Percentage (%)</label><input id="pct" type="number" inputmode="decimal">
-  <div class="big" id="pctOut">Rs. 0.00</div><div class="info" id="pctInfo"></div>
+  <h2>🔍 Payslip Check</h2>
+  <label>OT amount company actually paid (Rs.)</label>
+  <input id="payslipPaid" type="number" inputmode="decimal" placeholder="e.g. 18400">
+  <div class="big" id="payslipOut">Enter paid amount</div>
+  <div class="info" id="payslipInfo"></div>
  </div>
-</section>
-
-<section class="tabPage" id="page-calendar">
- <div class="card">
-  <div class="row"><button class="sec" onclick="stepMonth(-1)">‹</button>
-  <h2 id="calTitle" style="margin:0"></h2><button class="sec" onclick="stepMonth(1)">›</button></div>
-  <div class="info" style="text-align:center;margin:8px 0">Tap a working day to mark absent. Tap again to undo.</div>
-  <div class="calHead"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
-  <div class="calGrid" id="calGrid"></div>
-  <div class="legend">
-   <span><i class="dot" style="background:#ef4444"></i>Absent</span>
-   <span>★ Public holiday</span>
-  </div>
-  <div class="grid" style="margin-top:12px">
-   <button class="sec" onclick="clearLeaves()">Clear Leaves</button>
-   <button onclick="showTab('ot')">Done ✓</button>
-  </div>
-  <div class="info" id="calInfo"></div>
- </div>
-</section>
-
-<section class="tabPage" id="page-simulate">
- <div class="card">
-  <h2>🎯 Target Salary</h2>
-  <label>I want total salary of (Rs.)</label>
-  <input id="targetSalary" type="number" inputmode="decimal" placeholder="e.g. 85000">
-  <div class="big" id="targetOut">Enter a target</div>
-  <div class="info" id="targetInfo"></div>
- </div>
- <div class="card">
-  <h2>🏖️ Leave Impact Simulator</h2>
-  <label>Extra normal-day leaves: <b id="extraLeaveLabel">0</b></label>
-  <input id="extraLeaves" type="range" min="0" max="10" step="1" value="0">
-  <div class="grid" style="margin-top:10px">
-   <div class="mini"><span>You would lose</span><b id="simLoss">Rs. 0.00</b></div>
-   <div class="mini"><span>New OT Payout</span><b id="simPay">Rs. 0.00</b></div>
-  </div>
-  <div class="info" id="simInfo"></div>
- </div>
- <div class="card"><h2>💡 Smart Insights</h2>
- <div class="info" id="insights">Save a few months in the Log to unlock insights.</div></div>
-</section>
-
-<section class="tabPage" id="page-log">
  <div class="card">
   <h2>Report</h2>
-  <div class="grid3">
+  <label style="margin-top:0"><input type="checkbox" id="includeWeekly"> Include weekly breakdown in report</label>
+  <div class="grid3" style="margin-top:10px">
    <button onclick="copyReport()">📋 Copy</button>
    <button class="green" onclick="saveToLog()">💾 Save</button>
    <button class="sec" onclick="shareReport()">↗ Share</button>
@@ -259,7 +330,7 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
   <div class="info" id="reportPreview" style="white-space:pre-line;margin-top:11px"></div>
  </div>
  <div class="card">
-  <div class="row"><h2 style="margin:0">Logbook History</h2><b id="yearTotal"></b></div>
+  <div class="row"><h2 style="margin:0">History</h2><b id="yearTotal"></b></div>
   <div id="chart" style="margin-top:10px"></div><div id="historyList"></div>
   <div class="grid" style="margin-top:11px">
    <button class="sec" onclick="exportCSV()">Export CSV</button>
@@ -275,10 +346,11 @@ footer{text-align:center;font-size:.69em;letter-spacing:1.1px;font-weight:850;co
 </main>
 
 <nav id="bottomNav">
- <button data-tab="ot" class="active" onclick="showTab('ot')"><span>🧮</span>OT</button>
+ <button data-tab="home" class="active" onclick="showTab('home')"><span>🏠</span>Home</button>
  <button data-tab="calendar" onclick="showTab('calendar')"><span>📅</span>Calendar</button>
  <button data-tab="simulate" onclick="showTab('simulate')"><span>🎯</span>Simulate</button>
- <button data-tab="log" onclick="showTab('log')"><span>📒</span>Log</button>
+ <button data-tab="advanced" onclick="showTab('advanced')"><span>⚙️</span>Advanced</button>
+ <button data-tab="reports" onclick="showTab('reports')"><span>🧾</span>Reports</button>
 </nav>
 <div id="toast"></div>
 
@@ -332,17 +404,44 @@ function renderSwatches(){
 }
 function resetAppearance(){appearance=Object.assign({},DEFAULT_APPEARANCE);applyAppearance();toast('Appearance reset ✓')}
 
+/* Formula: defaults = old company formula, unchanged for existing users */
+const DEFAULT_FORMULA={divisorMode:'month',customDays:26,hoursDay:8,multN:1,multF:1,rounding:0};
+let formula=Object.assign({},DEFAULT_FORMULA,S.get('formula',{}));
+function formulaIsCustom(){return JSON.stringify(formula)!==JSON.stringify(DEFAULT_FORMULA)}
+function syncFormulaInputs(){
+ $('fDivisorMode').value=formula.divisorMode;$('fCustomDays').value=formula.customDays;
+ $('fHoursDay').value=formula.hoursDay;$('fMultN').value=formula.multN;
+ $('fMultF').value=formula.multF;$('fRounding').value=formula.rounding;
+ $('fCustomDays').style.display=formula.divisorMode==='custom'?'block':'none';
+}
+function saveFormula(){S.set('formula',formula);syncFormulaInputs();calc()}
+function formulaPreset(name){
+ if(name==='company')formula=Object.assign({},DEFAULT_FORMULA);
+ if(name==='pakistan')formula={divisorMode:'26',customDays:26,hoursDay:8,multN:2,multF:2,rounding:1};
+ if(name==='thirty')formula={divisorMode:'30',customDays:30,hoursDay:8,multN:1,multF:1,rounding:0};
+ saveFormula();toast('Formula preset applied 🧮');
+}
+function setMult(m){formula.multN=m;formula.multF=m;saveFormula()}
+function resetFormula(){formula=Object.assign({},DEFAULT_FORMULA);saveFormula();toast('Formula reset ✓')}
+function divisorDays(daysInMonth){
+ if(formula.divisorMode==='month')return daysInMonth;
+ if(formula.divisorMode==='custom')return Math.max(1,formula.customDays||26);
+ return +formula.divisorMode;
+}
+function roundPay(n){let r=+formula.rounding||0;return r?Math.round(n/r)*r:n}
+
 let savedBasicPays=S.get('savedBasicPays',[]),selectedPayIndex=S.get('selectedPayIndex',-1);
 let otProfiles=S.get('otProfiles',[{name:'48 Hours/Week (9h Normal / 12h Fri)',hN:9,hF:12},{name:'30 Hours/Week (6h Normal / 6h Fri)',hN:6,hF:6}]);
 let selectedProfileIndex=S.get('selectedProfileIndex',0),otHistory=S.get('otHistory',[]);
 let leavesByMonth=S.get('leavesByMonth',{}),manualByMonth=S.get('manualByMonth',{});
-let editingProfile=false,lastCleared=null,cur={};
+let editingProfile=false,lastCleared=null,cur={},weeklyText='';
 const HOLIDAYS={'02-05':'Kashmir Day','03-23':'Pakistan Day','05-01':'Labour Day','08-14':'Independence Day','11-09':'Iqbal Day','12-25':'Quaid Day'};
 const money=n=>'Rs. '+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtH=h=>{let m=Math.round(Math.abs(h)*60);let s=h<0?'-':'';return s+(m%60?Math.floor(m/60)+'h '+(m%60)+'m':(m/60)+' hrs')};
+const fmtDays=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,'');
 function parseHHMM(v){let p=String(v||'').trim().split('.');if(!p[0])return 0;let m=p[1]||'0';if(m.length===1)m+='0';return (parseInt(p[0])||0)+(parseInt(m.slice(0,2))||0)/60}
 function toHHMM(h){let m=Math.round(h*60);return Math.floor(m/60)+'.'+String(m%60).padStart(2,'0')}
-function toast(t){let e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function toast(t){let e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 function togglePanel(id){let e=$(id);e.style.display=e.style.display==='block'?'none':'block';sync()}
 function sync(){let h=$('topWrap').offsetHeight;$('wrap').style.paddingTop=(h+18)+'px';
  document.querySelectorAll('input,select,textarea').forEach(e=>e.style.scrollMarginTop=(h+22)+'px')}
@@ -352,9 +451,17 @@ function showTab(name){document.querySelectorAll('.tabPage').forEach(p=>p.classL
  window.scrollTo({top:0,behavior:'smooth'});sync()}
 function toggleTheme(){document.body.classList.toggle('dark');let d=document.body.classList.contains('dark');
  S.set('dark',d);$('themeBtn').textContent=d?'☀️':'🌙'}
+
 function renderPays(){let s=$('savedPaySelect');s.innerHTML=savedBasicPays.length?'':'<option value="-1">No saved basic pays</option>';
  savedBasicPays.forEach((p,i)=>s.add(new Option(p.name?p.name+' — Rs. '+Number(p.amount).toLocaleString('en-IN'):'Rs. '+Number(p.amount).toLocaleString('en-IN'),i)));
  if(savedBasicPays.length)s.value=Math.min(Math.max(selectedPayIndex,0),savedBasicPays.length-1)}
+function loadSavedPay(){
+ let i=+$('savedPaySelect').value,p=savedBasicPays[i];
+ if(!p)return toast('No saved pay selected');
+ selectedPayIndex=i;S.set('selectedPayIndex',i);
+ $('basicPay').value=p.amount;calc();showTab('home');
+ toast('Loaded: '+(p.name?p.name+', ':'')+money(p.amount)+' ✓');
+}
 function addSavedPay(){let a=parseFloat($('newPayAmount').value);if(!(a>0))return toast('Enter a valid amount');
  savedBasicPays.push({name:$('newPayName').value.trim(),amount:a});selectedPayIndex=savedBasicPays.length-1;
  S.set('savedBasicPays',savedBasicPays);S.set('selectedPayIndex',selectedPayIndex);
@@ -363,6 +470,7 @@ function addSavedPay(){let a=parseFloat($('newPayAmount').value);if(!(a>0))retur
 function deleteSavedPay(){let i=+$('savedPaySelect').value;if(!savedBasicPays[i]||!confirm('Delete this saved basic pay?'))return;
  savedBasicPays.splice(i,1);selectedPayIndex=savedBasicPays.length?0:-1;
  S.set('savedBasicPays',savedBasicPays);S.set('selectedPayIndex',selectedPayIndex);renderPays();toast('Deleted')}
+
 function renderProfiles(){let s=$('profileSelect');s.innerHTML='';
  otProfiles.forEach((p,i)=>s.add(new Option(p.name,i)));
  selectedProfileIndex=Math.min(Math.max(selectedProfileIndex,0),otProfiles.length-1);s.value=selectedProfileIndex}
@@ -377,7 +485,7 @@ function saveProfile(){let name=$('profileName').value.trim();if(!name)return to
 function deleteProfile(){if(otProfiles.length<=1)return toast('At least one profile must remain');
  if(!confirm('Delete this profile?'))return;otProfiles.splice(selectedProfileIndex,1);selectedProfileIndex=0;
  S.set('otProfiles',otProfiles);S.set('selectedProfileIndex',0);renderProfiles();calc()}
-async function shareProfileCode(){let p=otProfiles[selectedProfileIndex];
+async function shareProfileCode(){let p=Object.assign({},otProfiles[selectedProfileIndex],{formula});
  let code='OTPROFILE:'+btoa(unescape(encodeURIComponent(JSON.stringify(p))));
  if(navigator.share){try{await navigator.share({title:'OT Profile',text:'Import this OT profile in Smart OT Calculator:\n'+code});return}catch(e){if(e.name==='AbortError')return}}
  copyText(code);toast('Profile code copied ✓')}
@@ -386,99 +494,138 @@ function importProfileCode(){try{let raw=$('importCode').value.trim();
  let p=JSON.parse(decodeURIComponent(escape(atob(code))));
  if(!p.name||isNaN(p.hN)||isNaN(p.hF))throw 0;
  otProfiles.push({name:p.name,hN:+p.hN,hF:+p.hF});selectedProfileIndex=otProfiles.length-1;
+ if(p.formula){formula=Object.assign({},DEFAULT_FORMULA,p.formula);S.set('formula',formula);syncFormulaInputs()}
  S.set('otProfiles',otProfiles);S.set('selectedProfileIndex',selectedProfileIndex);
  $('importCode').value='';$('importProfilePanel').style.display='none';
  renderProfiles();calc();toast('Profile imported ✓')}catch(e){toast('Invalid profile code')}}
+
 function stepMonth(d){let v=$('month').value;if(!v)return;let[y,m]=v.split('-').map(Number);
  let dt=new Date(y,m-1+d,1);$('month').value=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');calc()}
 function setPct(p){$('pct').value=p;calc()}
 function monthData(mv){let[y,m]=mv.split('-').map(Number),days=new Date(y,m,0).getDate(),cN=0,cF=0;
  for(let d=1;d<=days;d++){let day=new Date(y,m-1,d).getDay();if(day===5)cF++;else if(day>=1&&day<=4)cN++}
  return{y,m,days,cN,cF}}
+/* Leaves entries: number = full absent, {d,half:true} = half day */
+function leaveMap(mv){let map=new Map();
+ (leavesByMonth[mv]||[]).forEach(e=>{if(typeof e==='number')map.set(e,1);else if(e&&e.d)map.set(e.d,e.half?0.5:1)});
+ return map}
+function saveLeaveMap(mv,map){
+ leavesByMonth[mv]=[...map.entries()].sort((a,b)=>a[0]-b[0])
+  .map(([d,v])=>v===1?d:{d,half:true});
+ S.set('leavesByMonth',leavesByMonth);
+}
 function leaveCounts(mv){let[y,m]=mv.split('-').map(Number),n=0,f=0;
- (leavesByMonth[mv]||[]).forEach(d=>{let day=new Date(y,m-1,d).getDay();if(day===5)f++;else if(day>=1&&day<=4)n++});
+ leaveMap(mv).forEach((v,d)=>{let day=new Date(y,m-1,d).getDay();if(day===5)f+=v;else if(day>=1&&day<=4)n+=v});
  return{n,f}}
-function useCalendarCount(){delete manualByMonth[$('month').value];S.set('manualByMonth',manualByMonth);calc();toast('Calendar count restored ✓')}
 function renderCalendar(){let mv=$('month').value;if(!mv)return;let{y,m,days}=monthData(mv);
  $('calTitle').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  let grid=$('calGrid');grid.innerHTML='';
- let first=new Date(y,m-1,1).getDay(),absent=new Set(leavesByMonth[mv]||[]),today=new Date();
+ let first=new Date(y,m-1,1).getDay(),absent=leaveMap(mv),today=new Date();
  for(let i=0;i<first;i++){let e=document.createElement('button');e.className='day empty';grid.appendChild(e)}
  for(let d=1;d<=days;d++){let day=new Date(y,m-1,d).getDay(),b=document.createElement('button');
-  let key=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),hol=HOLIDAYS[key];
-  b.className='day'+(day===0||day===6?' weekend':'')+(day===5?' friday':'')+(absent.has(d)?' absent':'')+
+  let key=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),hol=HOLIDAYS[key],v=absent.get(d)||0;
+  b.className='day'+(day===0||day===6?' weekend':'')+(day===5?' friday':'')+
+   (v===1?' absent':v===0.5?' half':'')+
    (today.getFullYear()===y&&today.getMonth()===m-1&&today.getDate()===d?' today':'');
-  b.innerHTML=d+(hol?'<small>★</small>':day===5?'<small>FRI</small>':'');b.title=hol||'';
+  b.innerHTML=d+(hol?'<small>★</small>':v===0.5?'<small>½</small>':day===5?'<small>FRI</small>':'');b.title=hol||'';
   b.onclick=()=>{if(day===0||day===6)return toast('Weekend — no OT counted');
-   let arr=new Set(leavesByMonth[mv]||[]);arr.has(d)?arr.delete(d):arr.add(d);
-   leavesByMonth[mv]=[...arr].sort((a,b)=>a-b);S.set('leavesByMonth',leavesByMonth);
+   let map=leaveMap(mv),curV=map.get(d)||0;
+   if(curV===0)map.set(d,1);else if(curV===1)map.set(d,0.5);else map.delete(d);
+   saveLeaveMap(mv,map);
    delete manualByMonth[mv];S.set('manualByMonth',manualByMonth);calc()};
   grid.appendChild(b)}
  let lc=leaveCounts(mv);
- $('calInfo').innerHTML='Absent: <b>'+lc.n+' normal</b> • <b>'+lc.f+' Friday</b>. Tap a ★ holiday only if you did not work it.'}
+ $('calInfo').innerHTML='Leaves: <b>'+fmtDays(lc.n)+' normal</b> • <b>'+fmtDays(lc.f)+' Friday</b>. Tap a ★ holiday only if you did not work it.'}
 function clearLeaves(){let mv=$('month').value;leavesByMonth[mv]=[];S.set('leavesByMonth',leavesByMonth);
  delete manualByMonth[mv];S.set('manualByMonth',manualByMonth);calc();toast('Leaves cleared')}
-function weeklyRows(mv,p,rate,totalHrs){
- let{y,m,days}=monthData(mv),absent=new Set(leavesByMonth[mv]||[]);
- let weeks=[],curWeek=null,calHrs=0;
+
+function weeklyRows(mv,p,rateN,rateF,totalPayRaw){
+ let{y,m,days}=monthData(mv),absent=leaveMap(mv);
+ let weeks=[],curWeek=null,calPay=0;
  for(let d=1;d<=days;d++){
   let day=new Date(y,m-1,d).getDay();
   if(day===0||day===6)continue;
-  if(!curWeek)curWeek={start:d,end:d,hrs:0,days:0};
+  if(!curWeek)curWeek={start:d,end:d,hrs:0,pay:0};
   curWeek.end=d;
-  if(!absent.has(d)){let h=day===5?p.hF:p.hN;curWeek.hrs+=h;curWeek.days++;calHrs+=h}
+  let worked=1-(absent.get(d)||0);
+  let h=(day===5?p.hF:p.hN)*worked;
+  let pay=h*(day===5?rateF:rateN);
+  curWeek.hrs+=h;curWeek.pay+=pay;calPay+=pay;
   if(day===5){weeks.push(curWeek);curWeek=null}
  }
  if(curWeek)weeks.push(curWeek);
  let mon=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short'});
+ weeklyText=weeks.map((w,i)=>'• Week '+(i+1)+' ('+w.start+(w.end!==w.start?'–'+w.end:'')+' '+mon+'): '+fmtH(w.hrs)+' — '+money(w.pay)).join('\n');
  let html=weeks.map((w,i)=>'<div class="weekRow"><b>Week '+(i+1)+'</b> <span class="info">'+
-  w.start+(w.end!==w.start?'–'+w.end:'')+' '+mon+'</span><br><b>'+fmtH(w.hrs)+'</b> <span class="info">• '+money(rate*w.hrs)+'</span></div>').join('');
- let adj=totalHrs-calHrs;
- if(Math.abs(adj)>0.001)html+='<div class="weekRow adj"><span><b>Manual leaves adjustment</b></span>'+
-  '<span class="info"><b style="color:var(--text)">'+fmtH(adj)+'</b> • '+money(rate*adj)+'</span></div>';
+  w.start+(w.end!==w.start?'–'+w.end:'')+' '+mon+'</span><br><b>'+fmtH(w.hrs)+'</b> <span class="info">• '+money(w.pay)+'</span></div>').join('');
+ let adj=totalPayRaw-calPay;
+ if(Math.abs(adj)>0.01)html+='<div class="weekRow adj"><span><b>Manual leaves adjustment</b></span>'+
+  '<span class="info"><b style="color:var(--text)">'+money(adj)+'</b></span></div>';
  $('weeklyList').innerHTML=html;
 }
+
 function calc(){
  let basic=parseFloat($('basicPay').value)||0,raw=$('baseSalary').value.trim(),base=raw===''?NaN:parseFloat(raw);
  S.set('pay',basic);S.set('baseSalary',raw);
  let mv=$('month').value;if(!mv)return;let{days,cN,cF}=monthData(mv),lc=leaveCounts(mv);
  let p=otProfiles[selectedProfileIndex]||{hN:0,hF:0};
- /* Inputs are LEAVES. Every other working day is present. */
  let man=manualByMonth[mv]||{};
  let leaveN=man.n===undefined||man.n===null?lc.n:Math.min(cN,Math.max(0,man.n));
  let leaveF=man.f===undefined||man.f===null?lc.f:Math.min(cF,Math.max(0,man.f));
  let usedN=cN-leaveN,usedF=cF-leaveF;
  let isManual=leaveN!==lc.n||leaveF!==lc.f;
  let hrsN=usedN*p.hN,hrsF=usedF*p.hF,totalHrs=hrsN+hrsF;
- let rate=days?(basic/days)/8:0,totalPay=rate*totalHrs,salary=isFinite(base)?base+totalPay:null;
- cur={month:mv,hoursText:fmtH(totalHrs),totalHrs,totalPay,salary,rate,hrsN,hrsF,usedN,usedF,basic,base,p};
- $('rHrs').textContent=fmtH(totalHrs);$('rRate').textContent=money(rate);$('rPay').textContent=money(totalPay);
+ let div=divisorDays(days),hrsDay=Math.max(0.5,formula.hoursDay||8);
+ let baseRate=div&&hrsDay?basic/div/hrsDay:0;
+ let rateN=baseRate*(formula.multN||0),rateF=baseRate*(formula.multF||0);
+ let totalPayRaw=hrsN*rateN+hrsF*rateF,totalPay=roundPay(totalPayRaw);
+ let salary=isFinite(base)?base+totalPay:null;
+ cur={month:mv,hoursText:fmtH(totalHrs),totalHrs,totalPay,salary,rate:rateN,rateN,rateF,baseRate,hrsN,hrsF,usedN,usedF,basic,base,p};
+ $('rHrs').textContent=fmtH(totalHrs);
+ $('rRate').textContent=money(formula.multN===formula.multF?rateN:baseRate);
+ $('rPay').textContent=money(totalPay);
  $('salaryBox').style.display=salary===null?'none':'flex';if(salary!==null)$('rSalary').textContent=money(salary);
  $('profileInfo').textContent='Normal: '+fmtH(p.hN)+' / day • Friday: '+fmtH(p.hF)+' / day';
- if(document.activeElement!==$('manualNormal'))$('manualNormal').value=leaveN;
- if(document.activeElement!==$('manualFriday'))$('manualFriday').value=leaveF;
- $('manualInfo').innerHTML=isManual?'✏️ <b>Manual leaves active.</b> Calendar has '+lc.n+' normal, '+lc.f+' Friday leaves. Present: '+usedN+' normal, '+usedF+' Fridays.':
-  'All other working days counted present: '+usedN+' normal, '+usedF+' Fridays.';
+ if(document.activeElement!==$('manualNormal'))$('manualNormal').value=fmtDays(leaveN);
+ if(document.activeElement!==$('manualFriday'))$('manualFriday').value=fmtDays(leaveF);
+ $('presentLine').innerHTML='✅ Present: <b>'+fmtDays(usedN)+' normal days, '+fmtDays(usedF)+' Fridays</b>';
+ $('manualInfo').innerHTML=isManual?'✏️ Manual leaves active. Calendar has '+fmtDays(lc.n)+' normal, '+fmtDays(lc.f)+' Friday. <a href="#" onclick="useCalendarCount();return false">Use calendar</a>':'';
  $('monthInfo').innerHTML='Days: <b>'+days+'</b> • Normal days: <b>'+cN+'</b> • Fridays: <b>'+cF+'</b>';
- weeklyRows(mv,p,rate,totalHrs);
- $('bDaily').textContent=money(days?basic/days:0);$('bDays').textContent=usedN+usedF;
+ $('formulaPreview').innerHTML=
+  money(basic)+' ÷ '+div+' ÷ '+hrsDay+' = '+money(baseRate)+'/hr<br>'+
+  'Normal ×'+formula.multN+' = '+money(rateN)+'/hr • Friday ×'+formula.multF+' = '+money(rateF)+'/hr'+
+  (formulaIsCustom()?'<br>⚙️ Custom formula active':'');
+ weeklyRows(mv,p,rateN,rateF,totalPayRaw);
+ $('bDaily').textContent=money(div?basic/div:0);$('bDays').textContent=fmtDays(usedN+usedF);
  let pct=parseFloat($('pct').value)||0;$('pctOut').textContent=money(basic*pct/100);
  $('pctInfo').textContent=pct?pct+'% of '+money(basic)+' • Basic + this = '+money(basic+basic*pct/100):'';
- renderCalendar();renderSimulate();$('reportPreview').textContent=reportText();sync();
+ renderCalendar();renderSimulate();renderPayslip();$('reportPreview').textContent=reportText();sync();
+}
+function useCalendarCount(){delete manualByMonth[$('month').value];S.set('manualByMonth',manualByMonth);calc();toast('Calendar count restored ✓')}
+function renderPayslip(){
+ let paid=parseFloat($('payslipPaid').value);
+ if(!paid){$('payslipOut').textContent='Enter paid amount';$('payslipInfo').textContent='Compare with your calculated '+money(cur.totalPay)+'.';return}
+ let diff=paid-cur.totalPay;
+ if(Math.abs(diff)<1){$('payslipOut').textContent='✅ Matches';$('payslipOut').style.color='#059669';
+  $('payslipInfo').textContent='Company paid correctly. Calculated '+money(cur.totalPay)+'.'}
+ else if(diff<0){$('payslipOut').textContent='🔴 Short by '+money(-diff);$('payslipOut').style.color='#dc2626';
+  $('payslipInfo').textContent='Calculated '+money(cur.totalPay)+', received '+money(paid)+'.'}
+ else{$('payslipOut').textContent='🟢 Extra '+money(diff);$('payslipOut').style.color='#059669';
+  $('payslipInfo').textContent='Calculated '+money(cur.totalPay)+', received '+money(paid)+'. Nice surprise!'}
 }
 function renderSimulate(){
  let target=parseFloat($('targetSalary').value);
- if(!target){$('targetOut').textContent='Enter a target';$('targetInfo').textContent='Tip: fill Salary Without Overtime in the OT tab.'}
- else if(!isFinite(cur.base)){$('targetOut').textContent='Add base salary first';$('targetInfo').textContent='Go to OT tab → Salary Without Overtime.'}
- else{let need=target-cur.base,diff=cur.totalPay-need,perLeave=cur.rate*cur.p.hN;
+ if(!target){$('targetOut').textContent='Enter a target';$('targetInfo').textContent='Tip: fill Salary Without Overtime in Advanced.'}
+ else if(!isFinite(cur.base)){$('targetOut').textContent='Add base salary first';$('targetInfo').textContent='Go to Advanced → Salary & OT Profile.'}
+ else{let need=target-cur.base,diff=cur.totalPay-need,perLeave=cur.rateN*cur.p.hN;
   if(diff>=0){$('targetOut').textContent='✅ Target reached';
    $('targetInfo').innerHTML='You are <b>'+money(diff)+'</b> above target.'+(perLeave>0?' You can afford about <b>'+Math.floor(diff/perLeave)+'</b> extra normal leave(s).':'')}
   else{$('targetOut').textContent='Short by '+money(-diff);
-   $('targetInfo').innerHTML='You need <b>'+money(need)+'</b> OT pay, about <b>'+fmtH(cur.rate?(-diff)/cur.rate:0)+'</b> more OT.'}}
+   $('targetInfo').innerHTML='You need <b>'+money(need)+'</b> OT pay, about <b>'+fmtH(cur.rateN?(-diff)/cur.rateN:0)+'</b> more OT.'}}
  let extra=parseInt($('extraLeaves').value)||0;$('extraLeaveLabel').textContent=extra;
- let loss=Math.min(extra,cur.usedN)*cur.rate*cur.p.hN;
+ let loss=Math.min(extra,cur.usedN)*cur.rateN*cur.p.hN;
  $('simLoss').textContent=money(loss);$('simPay').textContent=money(cur.totalPay-loss);
- $('simInfo').textContent=extra?'Each normal leave costs about '+money(cur.rate*cur.p.hN)+' in OT.':'Drag the slider to see the cost of extra leaves.';
+ $('simInfo').textContent=extra?'Each normal leave costs about '+money(cur.rateN*cur.p.hN)+' in OT.':'Drag the slider to see the cost of extra leaves.';
  if(otHistory.length){let sorted=[...otHistory].sort((a,b)=>b.payout-a.payout);
   let avg=otHistory.reduce((a,h)=>a+h.payout,0)/otHistory.length;
   let last=otHistory[otHistory.length-1],prev=otHistory[otHistory.length-2];
@@ -488,10 +635,21 @@ function renderSimulate(){
 }
 function monthLabel(mv){if(!mv)return '-';let[y,m]=mv.split('-').map(Number);
  return new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
-function reportText(){let t='📅 '+monthLabel(cur.month)+'\n⏰ Total OT Work: '+cur.hoursText+
- '\n• Normal: '+fmtH(cur.hrsN)+' ('+cur.usedN+' days)\n• Friday: '+fmtH(cur.hrsF)+' ('+cur.usedF+' Fridays)'+
- '\n💵 Rate/Hr: '+money(cur.rate)+'\n💰 Final OT Payout: '+money(cur.totalPay);
- if(cur.salary!==null)t+='\n🧾 SALARY WITH OT: '+money(cur.salary);return t}
+function prevMonthKey(mv){let[y,m]=mv.split('-').map(Number);let d=new Date(y,m-2,1);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function reportText(){
+ let t='📅 '+monthLabel(cur.month)+'\n⏰ Total OT Work: '+cur.hoursText+
+ '\n• Normal: '+fmtH(cur.hrsN)+' ('+fmtDays(cur.usedN)+' days)\n• Friday: '+fmtH(cur.hrsF)+' ('+fmtDays(cur.usedF)+' Fridays)'+
+ '\n💵 Rate/Hr: '+money(cur.rateN)+(cur.rateF!==cur.rateN?' (Friday '+money(cur.rateF)+')':'')+
+ '\n💰 Final OT Payout: '+money(cur.totalPay);
+ if(cur.salary!==null)t+='\n🧾 SALARY WITH OT: '+money(cur.salary);
+ let prev=otHistory.find(h=>h.month===prevMonthKey(cur.month));
+ if(prev){let d=cur.totalPay-prev.payout;
+  t+='\n📊 vs last month: '+(d>=0?'+':'−')+money(Math.abs(d)).replace('Rs. ','Rs. ')}
+ if(formulaIsCustom())t+='\n⚙️ Custom formula used';
+ if($('includeWeekly')&&$('includeWeekly').checked&&weeklyText)t+='\n\n📆 Weekly Breakdown:\n'+weeklyText;
+ return t;
+}
 function copyText(text){let ta=document.createElement('textarea');ta.value=text;ta.readOnly=true;
  ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';document.body.appendChild(ta);
  ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}
@@ -508,7 +666,7 @@ function renderHistory(){let box=$('historyList'),chart=$('chart'),year=new Date
   d.querySelectorAll('b')[0].textContent=monthLabel(h.month);d.querySelector('.info').textContent=h.hours;
   d.querySelectorAll('b')[1].textContent=money(h.payout);
   let btn=document.createElement('button');btn.className='danger';btn.textContent='✕';
-  btn.onclick=()=>{if(confirm('Delete this entry?')){otHistory.splice(i,1);S.set('otHistory',otHistory);renderHistory();renderSimulate()}};
+  btn.onclick=()=>{if(confirm('Delete this entry?')){otHistory.splice(i,1);S.set('otHistory',otHistory);renderHistory();renderSimulate();calc()}};
   d.lastChild.appendChild(btn);box.appendChild(d)});
  let last=otHistory.slice(-6),max=Math.max(...last.map(h=>h.payout),1);chart.innerHTML='';
  last.forEach(h=>{let r=document.createElement('div');r.className='barRow';
@@ -517,12 +675,12 @@ function renderHistory(){let box=$('historyList'),chart=$('chart'),year=new Date
   r.querySelector('.fill').style.width=(h.payout/max*100)+'%';
   r.children[2].textContent=money(h.payout).replace('.00','');chart.appendChild(r)})}
 function saveToLog(){let payout=Math.round(cur.totalPay*100)/100,i=otHistory.findIndex(h=>h.month===cur.month);
- if(i>=0){if(Math.round(otHistory[i].payout*100)/100===payout)return toast('Already in logbook');
+ if(i>=0){if(Math.round(otHistory[i].payout*100)/100===payout)return toast('Already in history');
   if(!confirm(monthLabel(cur.month)+' already exists. Replace it?'))return;
   otHistory[i]={month:cur.month,hours:cur.hoursText,payout}}
  else otHistory.push({month:cur.month,hours:cur.hoursText,payout});
  otHistory.sort((a,b)=>a.month.localeCompare(b.month));
- S.set('otHistory',otHistory);renderHistory();renderSimulate();toast('Saved to log ✓')}
+ S.set('otHistory',otHistory);renderHistory();renderSimulate();calc();toast('Saved to Reports ✓')}
 function clearHistory(){if(!otHistory.length||!confirm('Clear all history?'))return;
  lastCleared=otHistory;otHistory=[];S.set('otHistory',otHistory);renderHistory();
  $('undoBtn').style.display='block';setTimeout(()=>$('undoBtn').style.display='none',10000);toast('History cleared')}
@@ -533,38 +691,48 @@ function download(name,text,type){let a=document.createElement('a');
  setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 function exportCSV(){if(!otHistory.length)return toast('No history to export');
  download('ot-history.csv','Month,OT Hours,Payout (Rs.)\n'+otHistory.map(h=>[h.month,'"'+h.hours+'"',h.payout].join(',')).join('\n'),'text/csv');toast('CSV exported')}
-function exportBackup(){download('smart-ot-backup.json',JSON.stringify({version:'3.3',savedBasicPays,selectedPayIndex,otProfiles,selectedProfileIndex,otHistory,leavesByMonth,manualByMonth,appearance,pay:S.get('pay',0),baseSalary:S.get('baseSalary','')},null,2),'application/json');toast('Backup exported')}
+function exportBackup(){download('smart-ot-backup.json',JSON.stringify({version:'3.4',savedBasicPays,selectedPayIndex,otProfiles,selectedProfileIndex,otHistory,leavesByMonth,manualByMonth,appearance,formula,pay:S.get('pay',0),baseSalary:S.get('baseSalary','')},null,2),'application/json');toast('Backup exported')}
 $('importFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
  r.onload=()=>{try{let d=JSON.parse(r.result);
   savedBasicPays=d.savedBasicPays||[];otProfiles=d.otProfiles&&d.otProfiles.length?d.otProfiles:otProfiles;
   otHistory=d.otHistory||[];leavesByMonth=d.leavesByMonth||leavesByMonth;manualByMonth=d.manualByMonth||{};
   selectedPayIndex=d.selectedPayIndex??-1;selectedProfileIndex=d.selectedProfileIndex||0;
   if(d.appearance)appearance=Object.assign({},DEFAULT_APPEARANCE,d.appearance);
+  if(d.formula)formula=Object.assign({},DEFAULT_FORMULA,d.formula);
   S.set('savedBasicPays',savedBasicPays);S.set('selectedPayIndex',selectedPayIndex);
   S.set('otProfiles',otProfiles);S.set('selectedProfileIndex',selectedProfileIndex);
   S.set('otHistory',otHistory);S.set('leavesByMonth',leavesByMonth);S.set('manualByMonth',manualByMonth);
+  S.set('formula',formula);
   if(d.pay)$('basicPay').value=d.pay;if(d.baseSalary!==undefined)$('baseSalary').value=d.baseSalary;
-  renderPays();renderProfiles();renderHistory();applyAppearance();calc();toast('Backup restored ✓')}
+  renderPays();renderProfiles();renderHistory();applyAppearance();syncFormulaInputs();calc();toast('Backup restored ✓')}
   catch(err){toast('Invalid backup file')}};r.readAsText(f);e.target.value=''});
 
 function init(){
- renderSwatches();applyAppearance(false);
+ renderSwatches();applyAppearance(false);syncFormulaInputs();
  if(S.get('dark',false)){document.body.classList.add('dark');$('themeBtn').textContent='☀️'}
  let n=new Date();$('month').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
  if(S.get('pay','')!=='')$('basicPay').value=S.get('pay','');
  if(S.get('baseSalary','')!=='')$('baseSalary').value=S.get('baseSalary','');
  renderPays();renderProfiles();renderHistory();
- $('savedPaySelect').onchange=e=>{selectedPayIndex=+e.target.value;S.set('selectedPayIndex',selectedPayIndex);
-  if(savedBasicPays[selectedPayIndex])$('basicPay').value=savedBasicPays[selectedPayIndex].amount;calc()};
+ $('savedPaySelect').onchange=loadSavedPay;
  $('profileSelect').onchange=e=>{selectedProfileIndex=+e.target.value;S.set('selectedProfileIndex',selectedProfileIndex);calc()};
- ['basicPay','baseSalary','month','pct','targetSalary','extraLeaves']
+ ['basicPay','baseSalary','month','pct','targetSalary','extraLeaves','payslipPaid']
   .forEach(id=>$(id).addEventListener('input',calc));
+ $('includeWeekly').addEventListener('change',calc);
  $('manualNormal').addEventListener('input',e=>{let mv=$('month').value;
-  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{n:e.target.value===''?null:parseInt(e.target.value)||0});
+  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{n:e.target.value===''?null:parseFloat(e.target.value)||0});
   S.set('manualByMonth',manualByMonth);calc()});
  $('manualFriday').addEventListener('input',e=>{let mv=$('month').value;
-  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{f:e.target.value===''?null:parseInt(e.target.value)||0});
+  manualByMonth[mv]=Object.assign({},manualByMonth[mv],{f:e.target.value===''?null:parseFloat(e.target.value)||0});
   S.set('manualByMonth',manualByMonth);calc()});
+ /* Formula listeners */
+ $('fDivisorMode').addEventListener('change',e=>{formula.divisorMode=e.target.value;saveFormula()});
+ $('fCustomDays').addEventListener('input',e=>{formula.customDays=parseFloat(e.target.value)||26;S.set('formula',formula);calc()});
+ $('fHoursDay').addEventListener('input',e=>{formula.hoursDay=parseFloat(e.target.value)||8;S.set('formula',formula);calc()});
+ $('fMultN').addEventListener('input',e=>{formula.multN=parseFloat(e.target.value)||0;S.set('formula',formula);calc()});
+ $('fMultF').addEventListener('input',e=>{formula.multF=parseFloat(e.target.value)||0;S.set('formula',formula);calc()});
+ $('fRounding').addEventListener('change',e=>{formula.rounding=+e.target.value;saveFormula()});
+ /* Appearance listeners */
  $('colorBg1').addEventListener('input',e=>{appearance.bg1=e.target.value;appearance.preset=-1;applyAppearance()});
  $('colorBg2').addEventListener('input',e=>{appearance.bg2=e.target.value;appearance.preset=-1;applyAppearance()});
  $('colorAccent').addEventListener('input',e=>{appearance.blue=e.target.value;appearance.preset=-1;applyAppearance()});
